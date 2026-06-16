@@ -4,7 +4,7 @@ import random
 import os
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-CHANNEL_ID = 1511438871764795582
+CHANNEL_ID = 838183601609900052
 
 bot = commands.Bot(command_prefix="!", intents=discord.Intents.all())
 
