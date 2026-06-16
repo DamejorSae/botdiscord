@@ -6,46 +6,89 @@ import os
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 CHANNEL_ID = 838183601609900052
 
-bot = commands.Bot(command_prefix="!", intents=discord.Intents.all())
-
-has_sent = False
+bot = commands.Bot(
+    command_prefix="!",
+    intents=discord.Intents.all()
+)
 
 @bot.event
 async def on_ready():
-    global has_sent
     print("Video gamer67 ta plonto")
 
-    if has_sent:
-        return
-
     channel = await bot.fetch_channel(CHANNEL_ID)
-    await channel.send("Video gamer67 ta plonto farmando aura e preparado capitão!")
 
-    has_sent = True
+    if channel:
+        await channel.send("Video gamer67 ta plonto farmando aura e preparado capitão!")
 
+# Comando SIX SEVEN
 @bot.command()
 async def sixseven(ctx):
     await ctx.send("SIX SEVEN!")
 
+# Sorteio de jogadores
 @bot.command()
 async def jogadores(ctx, *jogadores):
-    if not jogadores:
+
+    if len(jogadores) == 0:
         await ctx.send("Nenhum jogador foi mencionado.")
         return
 
-    lista = list(jogadores)
-    random.shuffle(lista)
+    lista_jogadores = list(jogadores)
+    random.shuffle(lista_jogadores)
 
-    metade = len(lista) // 2
-    time1 = lista[:metade]
-    time2 = lista[metade:]
+    metade = len(lista_jogadores) // 2
 
-    await ctx.send(f"Time 1: {time1}\nTime 2: {time2}")
+    time1 = lista_jogadores[:metade]
+    time2 = lista_jogadores[metade:]
+
+    times = [
+        ("Arsenal", "<:Arsenal_FCsvg:1516544756077957373>"),
+        ("Real Madrid", "<:Real_Madrid_CF_logosvg:1516543769355358360>"),
+        ("PSG", "<:PSG:1516543442946359456>"),
+        ("Manchester City", "<:Manchester_City_Football_Club:1516544787531038740>"),
+        ("Barcelona", "<:FCBarcelonasvg:1516543470477644039>"),
+        ("Liverpool", "<:primary_logo_on_secondary_color:1516545725155246142>"),
+        ("Bayern Munich", "<:Bayern:1516551064214700137>"),
+    ]
+
+    time1_info, time2_info = random.sample(times, 2)
+
+    nome_time1, emoji_time1 = time1_info
+    nome_time2, emoji_time2 = time2_info
+
+    texto_time1 = "\n".join(
+        f"{numero}. {jogador}"
+        for numero, jogador in enumerate(time1, start=1)
+    )
+
+    texto_time2 = "\n".join(
+        f"{numero}. {jogador}"
+        for numero, jogador in enumerate(time2, start=1)
+    )
+
+    await ctx.send(
+        f"🏆 **TIMES SORTEADOS** 🏆\n\n"
+        f"{emoji_time1} **{nome_time1}**\n"
+        f"━━━━━━━━━━━━━━\n"
+        f"{texto_time1}\n\n"
+        f"{emoji_time2} **{nome_time2}**\n"
+        f"━━━━━━━━━━━━━━\n"
+        f"{texto_time2}"
+    )
+
+@bot.command()
+async def ajudar(ctx):
+    await ctx.send(
+        "Eu nao consigo te ajudar, espero ter ajudado, se precisar de mais ajuda, chame o video gamer67"
+    )
 
 @bot.command()
 async def ajuda(ctx):
     await ctx.send(
-        "!sixseven\n!jogadores\n!ajuda"
+        "Comandos disponíveis:\n"
+        "!sixseven - Responde com 'SIX SEVEN!'\n"
+        "!jogadores [jogador1] [jogador2] ... - Sorteia jogadores em dois times\n"
+        "!ajuda - Exibe esta mensagem de ajuda"
     )
 
 bot.run(BOT_TOKEN)
