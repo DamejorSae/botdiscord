@@ -2,30 +2,106 @@ from discord.ext import commands
 import discord
 import random
 import os
+import requests
 
-BOT_TOKEN = os.getenv("BOT_TOKEN")
+BOT_TOKEN = ("")
 CHANNEL_ID = 838183601609900052
+
+API_URL = f"https://api.henrikdev.xyz/valorant/v2/mmr/br/capuzzo/lwi"
+API_TOKEN = ""
+
+headers = {
+    "Authorization": API_TOKEN
+}
 
 bot = commands.Bot(
     command_prefix="!",
     intents=discord.Intents.all()
 )
 
-@bot.event
+@bot.event 
 async def on_ready():
-    print("Video gamer67 ta plonto")
+    print(" . ")
 
     channel = await bot.fetch_channel(CHANNEL_ID)
 
     if channel:
-        await channel.send("Video gamer67 ta plonto farmando aura e preparado capitão!")
+        await channel.send(" . ")
 
-# Comando SIX SEVEN
+@bot.command()
+async def rank(ctx, regiao, nome, tag):
+
+
+
+    API_URL = f"https://api.henrikdev.xyz/valorant/v2/mmr/{regiao}/{nome}/{tag}"
+
+    resposta = requests.get(
+        API_URL,
+        headers=headers
+    )
+
+    if resposta.status_code == 200:
+
+        dados = resposta.json()
+
+        nome_jogador = dados["data"]["name"]
+        tag_jogador = dados["data"]["tag"]
+        elo = dados["data"]["current_data"]["currenttierpatched"]
+        rr = dados["data"]["current_data"]["ranking_in_tier"]
+        maior_elo = dados["data"]["highest_rank"]["patched_tier"]
+
+        imagem_elo = dados["data"]["current_data"]["images"]["large"]
+
+        embed = discord.Embed(
+            title=f"Rank de {nome_jogador}#{tag_jogador}",
+            color=discord.Color.red()
+        )
+
+        embed.add_field(
+            name="🏆 Elo Atual",
+            value=elo,
+            inline=False
+        )
+
+        embed.add_field(
+            name="⭐ RR",
+            value=rr,
+            inline=True
+        )
+
+        embed.add_field(
+            name="🥇 Maior Elo",
+            value=maior_elo,
+            inline=True
+        )
+
+        embed.set_thumbnail(url=imagem_elo)
+
+        await ctx.send(embed=embed)
+
+    else:
+        await ctx.send(f"Erro {resposta.status_code}")
+
+@bot.command()
+async def apiteste(ctx):
+
+    resposta = requests.get(
+        API_URL,
+        headers=headers
+    )
+
+    await ctx.send(f"Status da API: {resposta.status_code}")
+
+    if resposta.status_code == 200:
+        await ctx.send(" API funcionando!")
+
+    else:
+        await ctx.send(f"Erro!\n{resposta.text}")
+
 @bot.command()
 async def sixseven(ctx):
     await ctx.send("SIX SEVEN!")
 
-# Sorteio de jogadores
 @bot.command()
 async def jogadores(ctx, *jogadores):
 
